@@ -9,7 +9,7 @@ on:
 jobs:
   lint:
     name: ShellCheck
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Lint dos scripts
@@ -17,7 +17,7 @@ jobs:
 
   regras:
     name: Regras do Suricata disparam (e não dão falso positivo)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Instalar Suricata e ferramentas de teste
@@ -30,7 +30,7 @@ jobs:
 
   config:
     name: setup-soc.sh gera um suricata.yaml válido
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Instalar Suricata
