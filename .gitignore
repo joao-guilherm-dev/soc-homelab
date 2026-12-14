@@ -1,0 +1,7 @@
+# Capturas e saídas locais
+*.pcap
+*.pcapng
+eve.json
+fast.log
+
+# Prints ficam em docs/img (esses SIM vão pro repo)

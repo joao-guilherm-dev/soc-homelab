@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint dos scripts
+        run: shellcheck scripts/*.sh tests/*.sh
+
+  regras:
+    name: Regras do Suricata disparam (e não dão falso positivo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Suricata e ferramentas de teste
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q suricata nmap tcpdump curl iputils-ping
+          suricata -V
+      - name: Rodar testes das regras
+        run: sudo ./tests/run-rule-tests.sh
+
+  config:
+    name: setup-soc.sh gera um suricata.yaml válido
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Suricata
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q suricata
+      - name: Aplicar as edições do setup numa cópia e validar
+        run: |
+          cp /etc/suricata/suricata.yaml /tmp/suricata.yaml
+          sudo SURICATA_YAML=/tmp/suricata.yaml ./scripts/setup-soc.sh --only-config lo
+          sudo install -D -m 0644 config/suricata/local.rules /etc/suricata/rules/local.rules
+          sudo install -D -m 0644 /dev/null /var/lib/suricata/rules/suricata.rules
+          grep -E 'HOME_NET:|EXTERNAL_NET:' /tmp/suricata.yaml
+          sudo suricata -T -c /tmp/suricata.yaml -l /tmp
