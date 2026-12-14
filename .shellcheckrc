@@ -1,2 +1,2 @@
-# Funções chamadas via trap/capture são "inalcançáveis" pro shellcheck, mas não são.
-disable=SC2317
+# Funções chamadas via trap/capture parecem "nunca usadas" pro shellcheck, mas são usadas.
+disable=SC2317,SC2329
