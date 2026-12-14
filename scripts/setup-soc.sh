@@ -119,7 +119,7 @@ if [[ ! -f /var/lib/suricata/rules/suricata.rules ]]; then
 fi
 
 step "Validando a configuração"
-suricata -T -c "$SURICATA_YAML" -q >/dev/null || die "Configuração inválida. Veja: suricata -T -c $SURICATA_YAML -v"
+suricata -T -c "$SURICATA_YAML" >/dev/null || die "Configuração inválida. Veja: suricata -T -c $SURICATA_YAML -v"
 ok "configuração válida"
 
 systemctl daemon-reload
@@ -159,6 +159,13 @@ if ! command -v evebox >/dev/null; then
     apt-get install -y -q evebox
 fi
 echo 'EVEBOX_OPTS="--host 0.0.0.0 --database sqlite /var/log/suricata/eve.json"' > /etc/default/evebox
+# O pacote vem com o login desligado em /etc/evebox/evebox.yaml. Liga: com o login ativo e
+# nenhum usuário cadastrado, o EveBox cria o "admin" no próximo start e registra a senha no journal.
+if [[ -f /etc/evebox/evebox.yaml ]]; then
+    sed -i '/^authentication:/,/required:/ s/required: false/required: true/' /etc/evebox/evebox.yaml
+    # Também vem com HTTPS desligado (tls.enabled: false). Liga: o EveBox gera um certificado autoassinado.
+    sed -i '/^\s*tls:/,/enabled:/ s/enabled: false/enabled: true/' /etc/evebox/evebox.yaml
+fi
 if getent group suricata >/dev/null; then
     usermod -a -G suricata evebox
 else
